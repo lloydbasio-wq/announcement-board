@@ -1,0 +1,38 @@
+{
+  "users": [
+    {
+      "username": "Dhan Jasfer",
+      "email": "Dhan@gmail.com",
+      "password": "$2a$10$iEQnZQjx2XtGuMd6RrEJzug1mGa.rulh63dlmaLUXwPpibWBKcxrW",
+      "id": 1
+    },
+    {
+      "id": "1778517115837",
+      "username": "test",
+      "email": "test@gmail.com",
+      "password": "$2a$10$iS34owZOJElHgBagY49KbelG4LdAQMzKg69mqLBpGGgraypPF/7lm",
+      "createdAt": "2026-05-11T16:31:55.837Z"
+    }
+  ],
+  "announcements": [
+    {
+      "title": "Defense for Integ",
+      "content": "May 12, 2026, one of the major sub that we have. Very crucial because its FINAL EXAM!.",
+      "category": "Important",
+      "authorId": 1,
+      "author": "Dhan@gmail.com",
+      "updatedAt": "2026-05-10T10:52:17.594Z",
+      "id": 1
+    },
+    {
+      "id": "1778517767208",
+      "title": "FINAL EXAMINATION",
+      "content": "FINAL EXAM MAY HELD THIS WEEK UP TO NEXT WEEK. STAY TUNED FOR OTHER ANNOUNCEMENT, THANK YOU",
+      "category": "General",
+      "authorId": "1778517115837",
+      "author": "test@gmail.com",
+      "createdAt": "2026-05-11T16:42:47.208Z",
+      "updatedAt": "2026-05-11T16:42:47.208Z"
+    }
+  ]
+}

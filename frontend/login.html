@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Announcement Board</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            background: none;
+            border: none;
+            padding: 8px;
+        }
+        .toggle-password:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="logo"><i class="fas fa-bullhorn"></i> Announcement Board</h1>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="login.html" class="nav-link active"><i class="fas fa-sign-in-alt"></i> Login</a>
+                <a href="signup.html" class="nav-link"><i class="fas fa-user-plus"></i> Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="card auth-card">
+                <div style="text-align:center;margin-bottom:1.5rem;">
+                    <i class="fas fa-user-circle" style="font-size:4rem;color:#6C63FF;"></i>
+                </div>
+                <h2 style="text-align:center;"><i class="fas fa-sign-in-alt"></i> Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="email" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" required placeholder="Enter your password">
+                            <button type="button" class="toggle-password" data-target="password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="loginError" class="error-message" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> Login</button>
+                </form>
+                <div style="text-align:center;margin-top:1rem;">
+                    <a href="#" id="forgotPasswordLink" style="color:#a0a0b0;text-decoration:none;font-size:0.9rem;">
+                        <i class="fas fa-question-circle"></i> Forgot Password?
+                    </a>
+                </div>
+                <p class="auth-link">
+                    Don't have an account? <a href="signup.html">Sign up here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content modal-small">
+            <span class="close">&times;</span>
+            <i class="fas fa-lock" style="font-size:3rem;color:#FFA502;margin-bottom:1rem;display:block;text-align:center;"></i>
+            <h2 style="text-align:center;">Forgot Password</h2>
+            <p style="color:#a0a0b0;margin:1rem 0;text-align:center;">Enter your email and we'll help you recover your account.</p>
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="forgotEmail"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="forgotEmail" required placeholder="Enter your registered email">
+                </div>
+                <div id="forgotPasswordMessage" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-search"></i> Find Account</button>
+                <button type="button" class="btn btn-secondary btn-block cancel-forgot" style="margin-top:0.5rem;"><i class="fas fa-times"></i> Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Show/Hide Password Toggle
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                const icon = this.querySelector('i');
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Login form handler
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const errorDiv = document.getElementById('loginError');
+                const submitBtn = loginForm.querySelector('button[type="submit"]');
+                
+                try {
+                    errorDiv.style.display = 'none';
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                    
+                    const response = await API.login({ email, password });
+                    
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                    
+                    window.location.href = 'dashboard.html';
+                } catch (error) {
+                    errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                    errorDiv.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                }
+            });
+        }
+
+        // Forgot Password Modal
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+        
+        if (forgotPasswordLink && forgotPasswordModal) {
+            forgotPasswordLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                forgotPasswordModal.style.display = 'block';
+                document.getElementById('forgotPasswordMessage').style.display = 'none';
+                document.getElementById('forgotEmail').value = '';
+            });
+            
+            forgotPasswordModal.querySelector('.close')?.addEventListener('click', () => {
+                forgotPasswordModal.style.display = 'none';
+            });
+            
+            document.querySelector('.cancel-forgot')?.addEventListener('click', () => {
+                forgotPasswordModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', (e) => {
+                if (e.target === forgotPasswordModal) {
+                    forgotPasswordModal.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('forgotPasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('forgotEmail').value;
+                const messageDiv = document.getElementById('forgotPasswordMessage');
+                const submitBtn = document.querySelector('#forgotPasswordForm button[type="submit"]');
+                
+                try {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+                    
+                    const response = await API.forgotPassword({ email });
+                    
+                    messageDiv.className = 'success-message';
+                    messageDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${response.message}`;
+                    messageDiv.style.display = 'block';
+                    
+                } catch (error) {
+                    messageDiv.className = 'error-message';
+                    messageDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                    messageDiv.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-search"></i> Find Account';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

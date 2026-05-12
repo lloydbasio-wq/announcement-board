@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Announcement Board</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Password input wrapper */
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            background: none;
+            border: none;
+            padding: 8px;
+        }
+        .toggle-password:hover {
+            color: #fff;
+        }
+        .password-match {
+            color: #2ED573;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+        .password-mismatch {
+            color: #FF4757;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="logo"><i class="fas fa-bullhorn"></i> Announcement Board</h1>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="login.html" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+                <a href="signup.html" class="nav-link active"><i class="fas fa-user-plus"></i> Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="card auth-card">
+                <div style="text-align:center;margin-bottom:1.5rem;">
+                    <i class="fas fa-user-plus" style="font-size:4rem;color:#6C63FF;"></i>
+                </div>
+                <h2 style="text-align:center;"><i class="fas fa-user-plus"></i> Create Account</h2>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" required placeholder="Choose a username">
+                    </div>
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="email" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" required placeholder="Create a password (min. 6 characters)">
+                            <button type="button" class="toggle-password" data-target="password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword"><i class="fas fa-lock"></i> Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="confirmPassword" required placeholder="Confirm your password">
+                            <button type="button" class="toggle-password" data-target="confirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <span class="password-match" id="passwordMatch"><i class="fas fa-check-circle"></i> Passwords match</span>
+                        <span class="password-mismatch" id="passwordMismatch"><i class="fas fa-times-circle"></i> Passwords do not match</span>
+                    </div>
+                    <div id="signupError" class="error-message" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-user-plus"></i> Sign Up</button>
+                </form>
+                <p class="auth-link">
+                    Already have an account? <a href="login.html">Login here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Show/Hide Password Toggle
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                const icon = this.querySelector('i');
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Confirm Password Match Check
+        const passwordInput = document.getElementById('password');
+        const confirmInput = document.getElementById('confirmPassword');
+        const matchMsg = document.getElementById('passwordMatch');
+        const mismatchMsg = document.getElementById('passwordMismatch');
+
+        function checkPasswordMatch() {
+            const password = passwordInput.value;
+            const confirm = confirmInput.value;
+            
+            if (confirm.length === 0) {
+                matchMsg.style.display = 'none';
+                mismatchMsg.style.display = 'none';
+            } else if (password === confirm) {
+                matchMsg.style.display = 'block';
+                mismatchMsg.style.display = 'none';
+                confirmInput.style.borderColor = '#2ED573';
+            } else {
+                matchMsg.style.display = 'none';
+                mismatchMsg.style.display = 'block';
+                confirmInput.style.borderColor = '#FF4757';
+            }
+        }
+
+        passwordInput.addEventListener('input', checkPasswordMatch);
+        confirmInput.addEventListener('input', checkPasswordMatch);
+
+        // Signup form handler
+        const signupForm = document.getElementById('signupForm');
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('signupError');
+            const submitBtn = signupForm.querySelector('button[type="submit"]');
+            
+            try {
+                errorDiv.style.display = 'none';
+                
+                // Basic validation
+                if (password.length < 6) {
+                    throw new Error('Password must be at least 6 characters');
+                }
+                
+                if (password !== confirmPassword) {
+                    throw new Error('Passwords do not match');
+                }
+                
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+                
+                const response = await API.signup({ username, email, password });
+                
+                errorDiv.className = 'success-message';
+                errorDiv.innerHTML = '<i class="fas fa-check-circle"></i> Account created successfully! Redirecting to login...';
+                errorDiv.style.display = 'block';
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                
+            } catch (error) {
+                errorDiv.className = 'error-message';
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message}`;
+                errorDiv.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Sign Up';
+            }
+        });
+    </script>
+</body>
+</html>
